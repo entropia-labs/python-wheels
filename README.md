@@ -6,7 +6,7 @@ Wheels we build ourselves, for packages whose maintainers do not publish one for
 | --- | --- | --- | --- | --- |
 | [onnxruntime](https://github.com/microsoft/onnxruntime) (CPU, no telemetry) | 1.32.0 | 3.15 | Linux x64 and arm64 (glibc 2.36+), macOS 14+ arm64 | [microsoft/onnxruntime#33271](https://github.com/microsoft/onnxruntime/issues/33271) |
 
-The sources are not modified. Each wheel contains its project's licence.
+The sources are not modified. The Linux arm64 wheel leaves out KleidiAI, which GCC 12 cannot compile. Each wheel contains its project's licence.
 
 ## Publish a version
 

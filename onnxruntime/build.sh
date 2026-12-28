@@ -13,8 +13,10 @@ IMAGE=python:3.15-bookworm@sha256:24821a1f4b9c4e486aa3f4229dee2c509587aa71e52141
 MACOS_TARGET=14.0
 
 build() {
-    local python=$1 jobs=$2 out_dir=$3 work
+    local python=$1 jobs=$2 out_dir=$3 work platform_args=()
     shift 3
+    # GCC 12 crashes on KleidiAI, which only speeds up quantised models and SME processors.
+    [ "$(uname -s)-$(uname -m)" = Linux-aarch64 ] && platform_args+=(--no_kleidiai)
     work=$(mktemp -d)
     "$python" -m venv "$work/venv"
     # shellcheck disable=SC1091
@@ -25,7 +27,7 @@ build() {
     [ "$(git rev-parse HEAD)" = "$COMMIT" ] || { echo "tag v$VERSION moved" >&2; exit 1; }
     python tools/ci_build/build.py --build_dir "$work/build" --config Release --build_wheel \
         --skip_tests --skip_submodule_sync --parallel "$jobs" --cmake_generator Ninja \
-        --no_telemetry --compile_no_warning_as_error \
+        --no_telemetry --compile_no_warning_as_error ${platform_args[@]+"${platform_args[@]}"} \
         --cmake_extra_defines onnxruntime_BUILD_UNIT_TESTS=OFF "$@"
     capi=$work/build/Release/onnxruntime/capi
     cp "$work"/build/Release/dist/*.whl "$out_dir/"
